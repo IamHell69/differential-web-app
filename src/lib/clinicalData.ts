@@ -3,18 +3,43 @@ import { DISEASES as ORIGINAL_DISEASES, CASES as ORIGINAL_CASES, PATIENT_NAMES }
 import { DISEASES as ENGINE_DISEASES, generateCases } from './clinicalDataEngine';
 import { NEW_DISEASES, generateNewCases } from './clinicalDataNew';
 
-// Combine the original, new, and generated diseases, avoiding duplicate IDs
-export const DISEASES: Disease[] = [
+// Combine all diseases and deduplicate by ID to guarantee unique keys in UI rendering
+const rawDiseases: Disease[] = [
   ...ORIGINAL_DISEASES,
   ...NEW_DISEASES,
-  ...ENGINE_DISEASES.filter(ed => !ORIGINAL_DISEASES.some(od => od.id === ed.id) && !NEW_DISEASES.some(nd => nd.id === ed.id))
+  ...ENGINE_DISEASES
 ];
 
-// Combine the original, new, and generated cases, avoiding duplicate IDs
-export const CASES: ClinicalCase[] = [
+const uniqueDiseases: Disease[] = [];
+const seenDiseaseIds = new Set<string>();
+
+for (const d of rawDiseases) {
+  if (d && d.id && !seenDiseaseIds.has(d.id)) {
+    seenDiseaseIds.add(d.id);
+    uniqueDiseases.push(d);
+  }
+}
+
+export const DISEASES = uniqueDiseases;
+
+// Combine all cases and deduplicate by ID to guarantee unique keys in UI rendering
+const rawCases: ClinicalCase[] = [
   ...ORIGINAL_CASES,
   ...generateNewCases(),
-  ...generateCases().filter(ec => !ORIGINAL_CASES.some(oc => oc.id === ec.id) && !generateNewCases().some(nc => nc.id === ec.id))
+  ...generateCases()
 ];
 
+const uniqueCases: ClinicalCase[] = [];
+const seenCaseIds = new Set<string>();
+
+for (const c of rawCases) {
+  if (c && c.id && !seenCaseIds.has(c.id)) {
+    seenCaseIds.add(c.id);
+    uniqueCases.push(c);
+  }
+}
+
+export const CASES = uniqueCases;
+
 export { PATIENT_NAMES };
+

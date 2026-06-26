@@ -684,7 +684,8 @@ export default function EmergencyDepartmentPage() {
 
           {bays.map((bay) => {
             const bayTriage = getTriageStatus(bay);
-            const isAbnormal = bayTriage.status === 'critical';
+            const isCritical = bayTriage.status === 'critical';
+            const isDeceased = bayTriage.status === 'deceased';
             return (
               <button
                 key={bay.id}
@@ -693,9 +694,21 @@ export default function EmergencyDepartmentPage() {
               >
                 <Card className={`p-4 border transition-all duration-300 ${
                   selectedBay === bay.id
-                    ? 'border-medical-blue-500 ring-2 ring-medical-blue-500/10'
-                    : 'border-slate-200/80 dark:border-hospital-dark-border'
-                } ${isAbnormal ? 'border-critical-red-500/50 bg-critical-red-500/[0.02]' : ''}`}>
+                    ? isCritical
+                      ? 'border-critical-red-500 ring-2 ring-critical-red-500/20'
+                      : 'border-medical-blue-500 ring-2 ring-medical-blue-500/10'
+                    : isCritical
+                      ? 'border-critical-red-500/50'
+                      : isDeceased
+                        ? 'border-slate-300 dark:border-slate-800'
+                        : 'border-slate-200/80 dark:border-hospital-dark-border'
+                } ${
+                  isCritical
+                    ? 'bg-critical-red-500/[0.05] dark:bg-critical-red-500/[0.03] animate-pulse'
+                    : isDeceased
+                      ? 'bg-slate-50 dark:bg-slate-900/60 opacity-60'
+                      : 'bg-white dark:bg-hospital-dark-card'
+                }`}>
                   <div className="flex justify-between items-center">
                     <span className="text-[9px] font-mono font-bold text-slate-400 uppercase">
                       {bay.bed}
